@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 
 import {
@@ -6,8 +5,7 @@ import {
     Search,
     Plus,
     CheckCircle,
-    Clock,
-    PackageCheck
+    Clock
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -30,54 +28,58 @@ function MyReports() {
 
     // FETCH MY REPORTS
 
-    // FETCH MY REPORTS
+    const fetchMyReports = async () => {
 
-const fetchMyReports = async () => {
+        try {
 
-    try {
+            setLoading(true);
+            setError("");
 
-        setLoading(true);
-        setError("");
+            const response = await API.get("/items");
 
-        const response = await API.get("/items");
+            const user = JSON.parse(
+                localStorage.getItem("user") || "{}"
+            );
 
-        const user = JSON.parse(
-            localStorage.getItem("user") || "{}"
-        );
+            const userId = user._id || user.id;
 
-        const userId = user._id || user.id;
+            console.log("Logged User ID:", userId);
+            console.log("All Items:", response.data);
 
-        console.log("Logged User ID:", userId);
-        console.log("All Items:", response.data);
+            const myItems = response.data.filter(item => {
 
-        const myItems = response.data.filter(item => {
+                const itemUserId =
+                    typeof item.user === "object"
+                        ? item.user?._id
+                        : item.user;
 
-            const itemUserId =
-                typeof item.user === "object"
-                    ? item.user?._id
-                    : item.user;
+                return itemUserId?.toString() === userId?.toString();
 
-            return itemUserId?.toString() === userId?.toString();
+            });
 
-        });
+            console.log("My Reports:", myItems);
 
-        console.log("My Reports:", myItems);
+            setItems(myItems);
 
-        setItems(myItems);
+        } catch (error) {
 
-    } catch (error) {
+            console.error(error);
 
-        console.error(error);
+            setError("Unable to load your reports.");
 
-        setError("Unable to load your reports.");
+        } finally {
 
-    } finally {
+            setLoading(false);
 
-        setLoading(false);
+        }
 
-    }
+    };
 
-};
+    // CALL FETCH FUNCTION WHEN PAGE LOADS
+
+    useEffect(() => {
+        fetchMyReports();
+    }, []);
 
     // SEARCH
 
